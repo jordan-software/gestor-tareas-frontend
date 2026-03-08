@@ -1,0 +1,271 @@
+<div class="d-flex" style="min-height: 100vh; background-color: #f5f7fa;">
+
+  <app-sidebar [nombre]="usuario.nombre" rol="Administrador" [menu]="menu"></app-sidebar>
+
+  <div class="flex-grow-1 p-4" style="padding-left: 70px !important;">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="fw-bold mb-0" style="font-size: 1.8rem; color: #1a237e;">Usuarios del Sistema</h1>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Gestión de usuarios y roles</p>
+      </div>
+      <button class="btn px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario"
+        style="background: #2e7d32; color: white; border: none; border-radius: 10px;">
+        + Nuevo Usuario
+      </button>
+    </div>
+
+    <!-- TABLA -->
+    <div class="bg-white rounded-4 p-3" style="box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr style="background: #f8f9ff;">
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                #</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Nombre</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Cédula</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Edad</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Email</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Área</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Rol</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="usuarios.length === 0">
+              <td colspan="8" class="text-center py-4 text-muted">No hay usuarios registrados</td>
+            </tr>
+            <tr *ngFor="let u of usuarios; let i = index" style="border-bottom: 1px solid #f0f0f0;">
+              <td style="padding: 14px 16px; color: #666;">{{ i + 1 }}</td>
+              <td style="padding: 14px 16px;">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 36px; height: 36px; background: #e8eaf6; color: #1a237e; font-weight: 700; font-size: 0.85rem; min-width: 36px;">
+                    {{ getInicialNombre(u.nombre) }}
+                  </div>
+                  <span style="font-weight: 500; color: #222;">{{ u.nombre }}</span>
+                </div>
+              </td>
+              <td style="padding: 14px 16px; color: #666; font-size: 0.88rem;">
+                {{ u.cedula || '—' }}
+              </td>
+              <td style="padding: 14px 16px; color: #666; font-size: 0.88rem;">
+                {{ u.edad ? u.edad + ' años' : '—' }}
+              </td>
+              <td style="padding: 14px 16px; color: #666; font-size: 0.88rem;">{{ u.email }}</td>
+              <td style="padding: 14px 16px; color: #666; font-size: 0.88rem;">{{ u.area_nombre || '—' }}</td>
+              <td style="padding: 14px 16px;">
+                <span *ngIf="u.rol === 'gerente'"
+                  style="background: #fff8e1; color: #f57f17; padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">Gerente</span>
+                <span *ngIf="u.rol === 'empleado'"
+                  style="background: #e8f5e9; color: #2e7d32; padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">Empleado</span>
+                <span *ngIf="u.rol === 'administrador'"
+                  style="background: #e8eaf6; color: #1a237e; padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">Administrador</span>
+              </td>
+              <td style="padding: 14px 16px;">
+                <div class="d-flex gap-2">
+                  <button class="btn px-3 py-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalEditarUsuario"
+                    (click)="seleccionarUsuario(u)"
+                    style="background: #e3f2fd; color: #1565c0; border: none; border-radius: 8px; font-size: 0.82rem;">Editar</button>
+                  <button class="btn px-3 py-1 fw-semibold" (click)="seleccionarUsuario(u); eliminarUsuario()"
+                    style="background: #ffebee; color: #c62828; border: none; border-radius: 8px; font-size: 0.82rem;">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MODAL NUEVO USUARIO -->
+    <div class="modal fade" id="modalNuevoUsuario" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">+ Nuevo Usuario</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <form>
+              <!-- Nombre: solo letras -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Nombre <span
+                    style="color:#c62828">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="nuevoUsuario.nombre" name="nombre"
+                  placeholder="Nombre completo" style="border-radius: 10px; padding: 10px 14px;">
+                <small class="text-muted">Solo letras y espacios</small>
+              </div>
+
+              <!-- Cédula y Edad en la misma fila -->
+              <div class="row g-2 mb-3">
+                <div class="col-7">
+                  <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Cédula</label>
+                  <input type="text" class="form-control" [(ngModel)]="nuevoUsuario.cedula" name="cedula"
+                    placeholder="0000000000" maxlength="10" style="border-radius: 10px; padding: 10px 14px;">
+                  <small class="text-muted">10 dígitos numéricos</small>
+                </div>
+                <div class="col-5">
+                  <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Edad</label>
+                  <input type="number" class="form-control" [(ngModel)]="nuevoUsuario.edad" name="edad"
+                    placeholder="Ej: 25" min="18" max="100" style="border-radius: 10px; padding: 10px 14px;">
+                  <small class="text-muted">Entre 18 y 60</small>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Email <span
+                    style="color:#c62828">*</span></label>
+                <input type="email" class="form-control" [(ngModel)]="nuevoUsuario.email" name="email"
+                  placeholder="correo@empresa.com" style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+
+              <!-- Contraseña -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Contraseña <span
+                    style="color:#c62828">*</span></label>
+                <div class="input-group">
+                  <input [type]="mostrarPassword ? 'text' : 'password'" class="form-control"
+                    [(ngModel)]="nuevoUsuario.password" name="password" placeholder="Mínimo 6 caracteres"
+                    style="border-radius: 10px 0 0 10px; padding: 10px 14px;">
+                  <button class="btn" type="button" (click)="mostrarPassword = !mostrarPassword"
+                    style="border: 1px solid #dee2e6; border-left: none; border-radius: 0 10px 10px 0; background: #f5f5f5;">
+                    {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Área -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Área</label>
+                <select class="form-select" [(ngModel)]="nuevoUsuario.area_id" name="area_id"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Selecciona un área --</option>
+                  <option *ngFor="let area of areas" [value]="area.id">{{ area.nombre }}</option>
+                </select>
+              </div>
+
+              <!-- Rol -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Rol <span
+                    style="color:#c62828">*</span></label>
+                <select class="form-select" [(ngModel)]="nuevoUsuario.rol" name="rol"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Selecciona un rol --</option>
+                  <option value="administrador">Administrador</option>
+                  <option value="gerente">Gerente</option>
+                  <option value="empleado">Empleado</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Cancelar</button>
+            <button type="button" class="btn px-4 py-2 fw-semibold" (click)="guardarUsuario()"
+              style="border-radius: 10px; background: #2e7d32; color: white; border: none;">Guardar Usuario</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR USUARIO -->
+    <div class="modal fade" id="modalEditarUsuario" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">Editar Usuario</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4" *ngIf="usuarioSeleccionado">
+            <form>
+              <!-- Nombre -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Nombre <span
+                    style="color:#c62828">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="usuarioSeleccionado.nombre" name="nombre"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                <small class="text-muted">Solo letras y espacios</small>
+              </div>
+
+              <!-- Cédula y Edad en la misma fila -->
+              <div class="row g-2 mb-3">
+                <div class="col-7">
+                  <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Cédula</label>
+                  <input type="text" class="form-control" [(ngModel)]="usuarioSeleccionado.cedula" name="cedula"
+                    placeholder="0000000000" maxlength="10" style="border-radius: 10px; padding: 10px 14px;">
+                  <small class="text-muted">10 dígitos numéricos</small>
+                </div>
+                <div class="col-5">
+                  <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Edad</label>
+                  <input type="number" class="form-control" [(ngModel)]="usuarioSeleccionado.edad" name="edad" min="18"
+                    max="100" style="border-radius: 10px; padding: 10px 14px;">
+                  <small class="text-muted">Entre 18 y 60</small>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Email <span
+                    style="color:#c62828">*</span></label>
+                <input type="email" class="form-control" [(ngModel)]="usuarioSeleccionado.email" name="email"
+                  style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+
+              <!-- Área -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Área</label>
+                <select class="form-select" [(ngModel)]="usuarioSeleccionado.area_id" name="area_id"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Sin área --</option>
+                  <option *ngFor="let area of areas" [value]="area.id">{{ area.nombre }}</option>
+                </select>
+              </div>
+
+              <!-- Rol -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Rol <span
+                    style="color:#c62828">*</span></label>
+                <select class="form-select" [(ngModel)]="usuarioSeleccionado.rol" name="rol"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="administrador">Administrador</option>
+                  <option value="gerente">Gerente</option>
+                  <option value="empleado">Empleado</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Cancelar</button>
+            <button type="button" class="btn px-4 py-2 fw-semibold" (click)="actualizarUsuario()"
+              style="border-radius: 10px; background: #1a237e; color: white; border: none;">Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center mt-5 py-3 border-top text-muted">
+      <small>Desarrollado por Jordan Alexander Mera Alava</small>
+    </footer>
+  </div>
+</div>

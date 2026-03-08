@@ -1,0 +1,29 @@
+/* Limitar ancho de columnas largas */
+td, th {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* En pantallas pequeñas ocultar columnas menos importantes */
+@media (max-width: 992px) {
+  .col-descripcion {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .col-creado, .col-fecha {
+    display: none;
+  }
+
+  h1 {
+    font-size: 1.2rem !important;
+  }
+
+  .btn {
+    padding: 6px 12px !important;
+    font-size: 0.8rem !important;
+  }
+}

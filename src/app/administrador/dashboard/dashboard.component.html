@@ -1,0 +1,187 @@
+<div class="d-flex" style="min-height: 100vh; background-color: #f5f7fa;">
+
+  <app-sidebar [nombre]="usuario.nombre" rol="Administrador" [menu]="menu"></app-sidebar>
+
+  <div class="flex-grow-1 p-4" style="padding-left: 70px !important;">
+
+    <!-- ENCABEZADO -->
+    <div class="mb-4">
+      <h1 class="fw-bold mb-0" style="font-size: 1.8rem; color: #1a237e;">Panel General</h1>
+      <p class="text-muted mb-0" style="font-size: 0.9rem;">Resumen ejecutivo del sistema</p>
+    </div>
+
+    <!-- CARDS RESUMEN -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-lg">
+        <div class="bg-white rounded-4 p-4 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #1a237e;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Áreas</p>
+              <h2 class="fw-bold mb-0" style="color: #1a237e;">{{ resumen.total_areas }}</h2>
+            </div>
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+              style="width: 48px; height: 48px; background: #e8eaf6; font-size: 1.4rem;">🏢</div>
+          </div>
+          <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Áreas registradas</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <div class="bg-white rounded-4 p-4 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #0288d1;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Usuarios</p>
+              <h2 class="fw-bold mb-0" style="color: #0288d1;">{{ resumen.total_usuarios }}</h2>
+            </div>
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+              style="width: 48px; height: 48px; background: #e1f5fe; font-size: 1.4rem;">👤</div>
+          </div>
+          <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Usuarios activos</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <div class="bg-white rounded-4 p-4 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #f57f17;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Total Tareas</p>
+              <h2 class="fw-bold mb-0" style="color: #f57f17;">{{ resumen.total_tareas }}</h2>
+            </div>
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+              style="width: 48px; height: 48px; background: #fff8e1; font-size: 1.4rem;">📋</div>
+          </div>
+          <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Tareas en el sistema</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <div class="bg-white rounded-4 p-4 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #2e7d32;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Completadas</p>
+              <h2 class="fw-bold mb-0" style="color: #2e7d32;">{{ resumen.completadas }}</h2>
+            </div>
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+              style="width: 48px; height: 48px; background: #e8f5e9; font-size: 1.4rem;">✅</div>
+          </div>
+          <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Tareas completadas</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <div class="bg-white rounded-4 p-4 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #c62828;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Pendientes</p>
+              <h2 class="fw-bold mb-0" style="color: #c62828;">{{ resumen.pendientes }}</h2>
+            </div>
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+              style="width: 48px; height: 48px; background: #ffebee; font-size: 1.4rem;">⚠️</div>
+          </div>
+          <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Tareas pendientes</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILA PRINCIPAL: GRÁFICO + ACTIVIDAD RECIENTE -->
+    <div class="row g-3 mb-4">
+
+      <!-- IZQUIERDA: Gráfico barras + tabla resumen por área -->
+      <div class="col-12 col-lg-7">
+        <div class="bg-white rounded-4 p-4 h-100" style="box-shadow: 0 4px 20px rgba(0,0,0,0.07);">
+          <h6 class="fw-bold mb-3"
+            style="color: #1a237e; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+            📊 Tareas por Área y Estado
+          </h6>
+
+          <!-- GRÁFICO BARRAS -->
+          <div style="position: relative; height: 260px;" class="mb-4">
+            <canvas #graficoBarras></canvas>
+          </div>
+
+          <!-- TABLA RESUMEN POR ÁREA -->
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr style="background: #f8f9ff;">
+                  <th style="color: #1a237e; font-size: 0.75rem; text-transform: uppercase; padding: 10px 12px; border-bottom: 2px solid #e8eaf6;">Área</th>
+                  <th class="text-center" style="color: #424242; font-size: 0.75rem; padding: 10px 8px; border-bottom: 2px solid #e8eaf6;">📝 Creada</th>
+                  <th class="text-center" style="color: #f57f17; font-size: 0.75rem; padding: 10px 8px; border-bottom: 2px solid #e8eaf6;">⏳ En Proceso</th>
+                  <th class="text-center" style="color: #00838f; font-size: 0.75rem; padding: 10px 8px; border-bottom: 2px solid #e8eaf6;">🔍 En Revisión</th>
+                  <th class="text-center" style="color: #c62828; font-size: 0.75rem; padding: 10px 8px; border-bottom: 2px solid #e8eaf6;">⚠️ Pendiente</th>
+                  <th class="text-center" style="color: #1a237e; font-size: 0.75rem; padding: 10px 8px; border-bottom: 2px solid #e8eaf6;">🔧 Correcciones</th>
+                  <th class="text-center" style="color: #2e7d32; font-size: 0.75rem; padding: 10px 8px; border-bottom: 2px solid #e8eaf6;">✅ Completada</th>
+                  <th class="text-center" style="color: #666; font-size: 0.75rem; padding: 10px 8px; border-bottom: 2px solid #e8eaf6;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="estadosPorArea.length === 0">
+                  <td colspan="8" class="text-center py-3 text-muted">Sin datos</td>
+                </tr>
+                <tr *ngFor="let area of estadosPorArea" style="border-bottom: 1px solid #f0f0f0;">
+                  <td style="padding: 10px 12px; font-weight: 500; font-size: 0.85rem; color: #222;">{{ area.nombre }}</td>
+                  <td class="text-center" style="padding: 10px 8px;">
+                    <span style="background: #eeeeee; color: #424242; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">{{ area['Creada'] }}</span>
+                  </td>
+                  <td class="text-center" style="padding: 10px 8px;">
+                    <span style="background: #fff8e1; color: #f57f17; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">{{ area['En Proceso'] }}</span>
+                  </td>
+                  <td class="text-center" style="padding: 10px 8px;">
+                    <span style="background: #e0f7fa; color: #00838f; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">{{ area['En Revisión'] }}</span>
+                  </td>
+                  <td class="text-center" style="padding: 10px 8px;">
+                    <span style="background: #ffebee; color: #c62828; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">{{ area['Pendiente'] }}</span>
+                  </td>
+                  <td class="text-center" style="padding: 10px 8px;">
+                    <span style="background: #e8eaf6; color: #1a237e; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">{{ area['Realizando Correcciones'] }}</span>
+                  </td>
+                  <td class="text-center" style="padding: 10px 8px;">
+                    <span style="background: #e8f5e9; color: #2e7d32; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">{{ area['Completada'] }}</span>
+                  </td>
+                  <td class="text-center" style="padding: 10px 8px;">
+                    <span class="fw-bold" style="color: #1a237e; font-size: 0.85rem;">{{ area.total }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DERECHA: Actividad reciente -->
+      <div class="col-12 col-lg-5">
+        <div class="bg-white rounded-4 p-4 h-100" style="box-shadow: 0 4px 20px rgba(0,0,0,0.07);">
+          <h6 class="fw-bold mb-3"
+            style="color: #1a237e; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+            🕐 Actividad Reciente
+          </h6>
+          <div class="d-flex flex-column gap-3">
+            <div *ngFor="let tarea of ultimasTareas"
+              class="d-flex align-items-center gap-3 p-3 rounded-3" style="background: #f8f9ff;">
+              <div class="rounded-circle d-flex align-items-center justify-content-center"
+                style="width: 40px; height: 40px; min-width: 40px; font-size: 1.1rem; background: #e8eaf6;">
+                {{ utils.getIconoEstado(tarea.estado) }}
+              </div>
+              <div class="flex-grow-1" style="min-width: 0;">
+                <p class="mb-0 fw-semibold text-truncate" style="font-size: 0.88rem;">{{ tarea.titulo }}</p>
+                <small class="text-muted">{{ tarea.asignado_a_nombre }} · {{ tarea.area_nombre }}</small>
+              </div>
+              <span [style]="utils.getEstiloEstado(tarea.estado)"
+                style="padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; white-space: nowrap;">
+                {{ tarea.estado }}
+              </span>
+            </div>
+            <div *ngIf="ultimasTareas.length === 0" class="text-center py-4 text-muted">
+              No hay actividad reciente
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center mt-5 py-3 border-top text-muted">
+      <small>Desarrollado por Jordan Alexander Mera Alava</small>
+    </footer>
+  </div>
+</div>

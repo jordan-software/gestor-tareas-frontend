@@ -1,0 +1,187 @@
+<div class="d-flex" style="min-height: 100vh; background-color: #f5f7fa;">
+
+  <app-sidebar [nombre]="usuario.nombre" rol="Gerente" [menu]="menu"></app-sidebar>
+
+  <div class="flex-grow-1 p-4" style="padding-left: 70px !important;">
+
+    <!-- ENCABEZADO -->
+    <div class="mb-4">
+      <h1 class="fw-bold mb-0" style="font-size: 1.8rem; color: #1a237e;">Mi Equipo</h1>
+      <p class="text-muted mb-0" style="font-size: 0.9rem;">Rendimiento y tareas de tus empleados</p>
+    </div>
+
+    <!-- TABLA + GRÁFICO -->
+    <div class="row g-3 mb-4">
+
+      <!-- TABLA DE EMPLEADOS -->
+      <div class="col-12 col-lg-7">
+        <div class="bg-white rounded-4 p-3 h-100" style="box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+          <h6 class="fw-bold mb-3"
+            style="color: #1a237e; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+            👥 Empleados del Área
+          </h6>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr style="background: #f8f9ff;">
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">#</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">Nombre</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">Productividad</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">Total</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">✅</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">⏳</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">⚠️</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e8eaf6;">Detalle</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="empleados.length === 0">
+                  <td colspan="8" class="text-center py-4 text-muted">No hay empleados en tu área</td>
+                </tr>
+                <tr *ngFor="let emp of empleados; let i = index" style="border-bottom: 1px solid #f0f0f0;">
+                  <td style="padding: 12px 14px; color: #666;">{{ i + 1 }}</td>
+                  <td style="padding: 12px 14px;">
+                    <div class="d-flex align-items-center gap-2">
+                      <!-- Avatar con inicial del nombre -->
+                      <div class="rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 34px; height: 34px; min-width: 34px; background: #e8eaf6; color: #1a237e; font-weight: 700; font-size: 0.85rem;">
+                        {{ emp.nombre.charAt(0).toUpperCase() }}
+                      </div>
+                      <span style="font-weight: 500; color: #222; font-size: 0.88rem;">{{ emp.nombre }}</span>
+                    </div>
+                  </td>
+                  <td style="padding: 12px 14px; min-width: 120px;">
+                    <!-- Barra de progreso con porcentaje -->
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="progress flex-grow-1" style="height: 8px; border-radius: 10px; background: #e0e0e0;">
+                        <div class="progress-bar" [style.width.%]="emp.porcentaje"
+                          [style.background]="getColorProductividad(emp.porcentaje)"
+                          style="border-radius: 10px; transition: width 0.5s;"></div>
+                      </div>
+                      <small [style.color]="getColorProductividad(emp.porcentaje)" style="font-weight: 600; min-width: 32px;">
+                        {{ emp.porcentaje }}%
+                      </small>
+                    </div>
+                  </td>
+                  <td style="padding: 12px 14px; color: #666; font-size: 0.88rem;">{{ emp.total_tareas }}</td>
+                  <td style="padding: 12px 14px;">
+                    <span style="background: #e8f5e9; color: #2e7d32; padding: 3px 10px; border-radius: 8px; font-size: 0.8rem;">{{ emp.completadas }}</span>
+                  </td>
+                  <td style="padding: 12px 14px;">
+                    <span style="background: #fff8e1; color: #f57f17; padding: 3px 10px; border-radius: 8px; font-size: 0.8rem;">{{ emp.en_proceso }}</span>
+                  </td>
+                  <td style="padding: 12px 14px;">
+                    <span style="background: #ffebee; color: #c62828; padding: 3px 10px; border-radius: 8px; font-size: 0.8rem;">{{ emp.pendientes }}</span>
+                  </td>
+                  <td style="padding: 12px 14px;">
+                    <button class="btn px-3 py-1 fw-semibold" data-bs-toggle="modal"
+                      data-bs-target="#modalTareasEmpleado" (click)="verTareas(emp)"
+                      style="background: #e3f2fd; color: #1565c0; border: none; border-radius: 8px; font-size: 0.82rem;">
+                      Ver
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO DE PRODUCTIVIDAD -->
+      <div class="col-12 col-lg-5">
+        <div class="bg-white rounded-4 p-4 h-100" style="box-shadow: 0 4px 20px rgba(0,0,0,0.07);">
+          <h6 class="fw-bold mb-1"
+            style="color: #1a237e; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+            📊 Productividad por Empleado
+          </h6>
+          <p class="text-muted mb-3" style="font-size: 0.8rem;">Tareas completadas vs total asignadas</p>
+          <div style="position: relative; height: 300px;">
+            <canvas #graficoProductividad></canvas>
+          </div>
+          <!-- Leyenda de colores -->
+          <div class="d-flex gap-3 mt-3 justify-content-center">
+            <small style="color: #2e7d32;">🟢 75%+ Excelente</small>
+            <small style="color: #f57f17;">🟡 50-74% Regular</small>
+            <small style="color: #c62828;">🔴 -50% Bajo</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL TAREAS DEL EMPLEADO -->
+    <div class="modal fade" id="modalTareasEmpleado" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <div>
+              <h5 class="modal-title fw-bold">Tareas de {{ empleadoSeleccionado?.nombre }}</h5>
+              <!-- Resumen rápido del empleado seleccionado -->
+              <small style="opacity: 0.85;">
+                {{ empleadoSeleccionado?.completadas }} completadas 
+                {{ empleadoSeleccionado?.en_proceso }} en proceso 
+                {{ empleadoSeleccionado?.pendientes }} pendientes
+              </small>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+
+            <!-- Barra de productividad del empleado seleccionado -->
+            <div *ngIf="empleadoSeleccionado" class="mb-3 p-3 rounded-3" style="background: #f8f9ff;">
+              <div class="d-flex justify-content-between mb-1">
+                <small class="fw-semibold" style="color: #1a237e;">Productividad general</small>
+                <small class="fw-bold" [style.color]="getColorProductividad(empleadoSeleccionado.porcentaje)">
+                  {{ empleadoSeleccionado.porcentaje }}%
+                </small>
+              </div>
+              <div class="progress" style="height: 10px; border-radius: 10px; background: #e0e0e0;">
+                <div class="progress-bar" [style.width.%]="empleadoSeleccionado.porcentaje"
+                  [style.background]="getColorProductividad(empleadoSeleccionado.porcentaje)"
+                  style="border-radius: 10px;"></div>
+              </div>
+            </div>
+
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr style="background: #f8f9ff;">
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 10px 14px; border-bottom: 2px solid #e8eaf6;">Tarea</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 10px 14px; border-bottom: 2px solid #e8eaf6;">Estado</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 10px 14px; border-bottom: 2px solid #e8eaf6;">Prioridad</th>
+                  <th style="color: #1a237e; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; padding: 10px 14px; border-bottom: 2px solid #e8eaf6;">F. Límite</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="tareasEmpleado.length === 0">
+                  <td colspan="4" class="text-center py-3 text-muted">No tiene tareas asignadas</td>
+                </tr>
+                <tr *ngFor="let tarea of tareasEmpleado" style="border-bottom: 1px solid #f0f0f0;">
+                  <td style="padding: 10px 14px; font-size: 0.88rem; font-weight: 500;">{{ tarea.titulo }}</td>
+                  <td style="padding: 10px 14px;">
+                    <span [style]="utils.getEstiloEstado(tarea.estado)"
+                      style="padding: 4px 10px; border-radius: 8px; font-size: 0.78rem;">{{ tarea.estado }}</span>
+                  </td>
+                  <td style="padding: 10px 14px;">
+                    <span [style]="utils.getEstiloPrioridad(tarea.prioridad)"
+                      style="padding: 4px 10px; border-radius: 8px; font-size: 0.78rem;">{{ tarea.prioridad }}</span>
+                  </td>
+                  <td style="padding: 10px 14px; color: #666; font-size: 0.88rem;">
+                    {{ tarea.fecha_limite | date:'dd/MM/yyyy' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center mt-5 py-3 border-top text-muted">
+      <small>Desarrollado por Jordan Alexander Mera Alava</small>
+    </footer>
+  </div>
+</div>

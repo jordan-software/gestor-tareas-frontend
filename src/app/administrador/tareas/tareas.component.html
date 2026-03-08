@@ -1,0 +1,330 @@
+<div class="d-flex" style="min-height: 100vh; background-color: #f5f7fa;">
+
+  <app-sidebar [nombre]="usuario.nombre" rol="Administrador" [menu]="menu"></app-sidebar>
+
+  <div class="flex-grow-1 p-4" style="padding-left: 70px !important;">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="fw-bold mb-0" style="font-size: 1.8rem; color: #1a237e;">Todas las Tareas</h1>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Gestión y seguimiento de actividades</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalNuevaTarea"
+          style="background: #2e7d32; color: white; border: none; border-radius: 10px;">
+          + Nueva Tarea
+        </button>
+        <button class="btn px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalFiltros"
+          style="background: #1a237e; color: white; border: none; border-radius: 10px;">
+          🔍 Filtrar
+        </button>
+        <button class="btn px-4 py-2 fw-semibold" (click)="exportarExcel()"
+          style="background: #1b5e20; color: white; border: none; border-radius: 10px;">
+          📥 Exportar Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="bg-white rounded-4 p-3" style="box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr style="background: #f8f9ff;">
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                #</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Tarea</th>
+              <th class="col-descripcion"
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Área</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Asignado a</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Estado</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Prioridad</th>
+              <th class="col-fecha"
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                F. Límite</th>
+              <th
+                style="color: #1a237e; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #e8eaf6;">
+                Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="tareasFiltradas.length === 0">
+              <td colspan="8" class="text-center py-4 text-muted">No hay tareas que coincidan con los filtros</td>
+            </tr>
+            <tr *ngFor="let tarea of tareasFiltradas; let i = index"
+              [style.background]="estaVencida(tarea) ? '#fff8f8' : 'white'" style="border-bottom: 1px solid #f0f0f0;">
+              <td style="padding: 14px 16px; color: #666;">{{ i + 1 }}</td>
+              <td style="padding: 14px 16px;">
+                <div class="d-flex align-items-center gap-2">
+                  <!-- Indicador de vencida -->
+                  <span *ngIf="estaVencida(tarea)" title="Tarea vencida" style="font-size: 0.8rem;">⚠️</span>
+                  <div>
+                    <p class="mb-0 fw-semibold" style="font-size: 0.88rem; color: #222;">{{ tarea.titulo }}</p>
+                    <small class="text-muted">{{ tarea.descripcion }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="col-descripcion" style="padding: 14px 16px; color: #666; font-size: 0.88rem;">{{
+                tarea.area_nombre }}</td>
+              <td style="padding: 14px 16px;">
+                <span
+                  style="background: #e3f2fd; color: #1565c0; padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">
+                  {{ tarea.asignado_a_nombre }}
+                </span>
+              </td>
+              <td style="padding: 14px 16px;">
+                <span [style]="getEstiloEstado(tarea.estado)"
+                  style="padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">
+                  {{ tarea.estado }}
+                </span>
+              </td>
+              <td style="padding: 14px 16px;">
+                <span [style]="getEstiloPrioridad(tarea.prioridad)"
+                  style="padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">
+                  {{ tarea.prioridad }}
+                </span>
+              </td>
+              <td class="col-fecha" style="padding: 14px 16px; font-size: 0.88rem;"
+                [style.color]="estaVencida(tarea) ? '#c62828' : '#666'"
+                [style.fontWeight]="estaVencida(tarea) ? '600' : 'normal'">
+                {{ tarea.fecha_limite | date:'dd/MM/yyyy' }}
+                <small *ngIf="estaVencida(tarea)"
+                  style="display:block; color: #c62828; font-size: 0.75rem;">Vencida</small>
+              </td>
+              <td style="padding: 14px 16px;">
+                <div class="d-flex gap-2">
+                  <button class="btn px-3 py-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalEditarTarea"
+                    (click)="seleccionarTarea(tarea)"
+                    style="background: #e3f2fd; color: #1565c0; border: none; border-radius: 8px; font-size: 0.82rem;">Editar</button>
+                  <button class="btn px-3 py-1 fw-semibold" (click)="seleccionarTarea(tarea); eliminarTarea()"
+                    style="background: #ffebee; color: #c62828; border: none; border-radius: 8px; font-size: 0.82rem;">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MODAL NUEVA TAREA -->
+    <div class="modal fade" id="modalNuevaTarea" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">+ Nueva Tarea</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <form>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Título</label>
+                <input type="text" class="form-control" [(ngModel)]="nuevaTarea.titulo" name="titulo"
+                  placeholder="Título de la tarea" style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Descripción</label>
+                <textarea class="form-control" [(ngModel)]="nuevaTarea.descripcion" name="descripcion" rows="3"
+                  placeholder="Describe la tarea" style="border-radius: 10px; padding: 10px 14px;"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Área</label>
+                <select class="form-select" [(ngModel)]="nuevaTarea.area_id" name="area_id"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Selecciona un área --</option>
+                  <option *ngFor="let area of areas" [value]="area.id">{{ area.nombre }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Asignar a</label>
+                <select class="form-select" [(ngModel)]="nuevaTarea.asignado_a" name="asignado_a"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Selecciona un empleado --</option>
+                  <option *ngFor="let u of usuarios" [value]="u.id">{{ u.nombre }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Prioridad</label>
+                <select class="form-select" [(ngModel)]="nuevaTarea.prioridad" name="prioridad"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Selecciona --</option>
+                  <option>Alta</option>
+                  <option>Media</option>
+                  <option>Baja</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Fecha límite</label>
+                <input type="date" class="form-control" [(ngModel)]="nuevaTarea.fecha_limite" name="fecha_limite"
+                  style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Cancelar</button>
+            <button type="button" class="btn px-4 py-2 fw-semibold" (click)="guardarTarea()"
+              style="border-radius: 10px; background: #2e7d32; color: white; border: none;">Guardar Tarea</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR TAREA -->
+    <div class="modal fade" id="modalEditarTarea" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">Editar Tarea</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4" *ngIf="tareaSeleccionada">
+            <form>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Título</label>
+                <input type="text" class="form-control" [(ngModel)]="tareaSeleccionada.titulo" name="titulo"
+                  style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Descripción</label>
+                <textarea class="form-control" [(ngModel)]="tareaSeleccionada.descripcion" name="descripcion" rows="3"
+                  style="border-radius: 10px; padding: 10px 14px;"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Área</label>
+                <select class="form-select" [(ngModel)]="tareaSeleccionada.area_id" name="area_id"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option *ngFor="let area of areas" [value]="area.id">{{ area.nombre }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Asignado a</label>
+                <select class="form-select" [(ngModel)]="tareaSeleccionada.asignado_a" name="asignado_a"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option *ngFor="let u of usuarios" [value]="u.id">{{ u.nombre }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Estado</label>
+                <select class="form-select" [(ngModel)]="tareaSeleccionada.estado" name="estado"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option>Creada</option>
+                  <option>En Proceso</option>
+                  <option>En Revisión</option>
+                  <option>Pendiente</option>
+                  <option>Realizando Correcciones</option>
+                  <option>Completada</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Prioridad</label>
+                <select class="form-select" [(ngModel)]="tareaSeleccionada.prioridad" name="prioridad"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option>Alta</option>
+                  <option>Media</option>
+                  <option>Baja</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Fecha límite</label>
+                <input type="date" class="form-control" [(ngModel)]="tareaSeleccionada.fecha_limite" name="fecha_limite"
+                  style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Cancelar</button>
+            <button type="button" class="btn px-4 py-2 fw-semibold" (click)="actualizarTarea()"
+              style="border-radius: 10px; background: #1a237e; color: white; border: none;">Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL FILTROS -->
+    <div class="modal fade" id="modalFiltros" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">🔍 Filtrar Tareas</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Estado</label>
+              <select class="form-select" [(ngModel)]="filtroEstado" name="filtroEstado"
+                style="border-radius: 10px; padding: 10px 14px;">
+                <option value="">Todos</option>
+                <option>Creada</option>
+                <option>En Proceso</option>
+                <option>En Revisión</option>
+                <option>Pendiente</option>
+                <option>Realizando Correcciones</option>
+                <option>Completada</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Prioridad</label>
+              <select class="form-select" [(ngModel)]="filtroPrioridad" name="filtroPrioridad"
+                style="border-radius: 10px; padding: 10px 14px;">
+                <option value="">Todas</option>
+                <option>Alta</option>
+                <option>Media</option>
+                <option>Baja</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Área</label>
+              <select class="form-select" [(ngModel)]="filtroArea" name="filtroArea"
+                style="border-radius: 10px; padding: 10px 14px;">
+                <option value="">Todas</option>
+                <option *ngFor="let area of areas" [value]="area.nombre">{{ area.nombre }}</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Empleado</label>
+              <select class="form-select" [(ngModel)]="filtroEmpleado" name="filtroEmpleado"
+                style="border-radius: 10px; padding: 10px 14px;">
+                <option value="">Todos</option>
+                <option *ngFor="let u of usuarios" [value]="u.nombre">{{ u.nombre }}</option>
+              </select>
+            </div>
+            <!-- FILTRO VENCIDAS -->
+            <div class="mb-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="filtroVencidas" name="filtroVencidas"
+                  id="switchVencidas" style="width: 40px; height: 20px;">
+                <label class="form-check-label fw-semibold ms-2" for="switchVencidas"
+                  style="color: #c62828; font-size: 0.88rem;">⚠️ Solo tareas vencidas</label>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal" (click)="limpiarFiltros()"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Limpiar</button>
+            <button type="button" class="btn px-4 py-2 fw-semibold" data-bs-dismiss="modal" (click)="aplicarFiltros()"
+              style="border-radius: 10px; background: #1a237e; color: white; border: none;">Aplicar Filtros</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center mt-5 py-3 border-top text-muted">
+      <small>Desarrollado por Jordan Alexander Mera Alava</small>
+    </footer>
+  </div>
+</div>

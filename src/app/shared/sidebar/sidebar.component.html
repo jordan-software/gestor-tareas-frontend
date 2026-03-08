@@ -1,0 +1,62 @@
+<div style="display: flex;">
+
+  <!-- BOTÓN HAMBURGUESA SIEMPRE VISIBLE -->
+  <button (click)="toggleSidebar()"
+    class="btn d-flex flex-column justify-content-center align-items-center gap-1"
+    style="position: fixed; top: 16px; left: 16px; z-index: 1100; width: 36px; height: 36px; background: #1a237e; border: none; border-radius: 8px; padding: 6px;">
+    <span style="display: block; width: 18px; height: 2px; background: white;"></span>
+    <span style="display: block; width: 18px; height: 2px; background: white;"></span>
+    <span style="display: block; width: 18px; height: 2px; background: white;"></span>
+  </button>
+
+  <!-- SIDEBAR -->
+  <div class="d-flex flex-column p-0"
+    [style.width]="sidebarAbierto ? '260px' : '0px'"
+    style="min-height: 100vh; background: linear-gradient(180deg, #1a237e 0%, #283593 100%); box-shadow: 4px 0 15px rgba(0,0,0,0.15); overflow: hidden; transition: width 0.3s ease;">
+
+    <!-- EMPRESA -->
+    <div class="text-center py-4 px-3" style="border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap; padding-top: 60px !important;">
+      <h4 class="fw-bold text-white mb-0" style="font-size: 1.4rem; letter-spacing: 1px;">Be Group</h4>
+      <small style="color: rgba(255,255,255,0.6); font-size: 0.75rem;">Sistema de Gestión</small>
+    </div>
+
+    <!-- USUARIO -->
+    <div class="text-center px-3 py-4" style="border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap;">
+      <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+        style="width: 65px; height: 65px; background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);">
+        <span class="fw-bold text-white" style="font-size: 1.5rem;">{{ inicial }}</span>
+      </div>
+      <p class="text-white fw-semibold mb-1" style="font-size: 0.95rem;">{{ nombre }}</p>
+      <span class="px-3 py-1 rounded-pill" style="background: rgba(255,255,255,0.2); color: white; font-size: 0.75rem;">
+        {{ rol }}
+      </span>
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="flex-grow-1 px-3 py-3">
+      <p style="color: rgba(255,255,255,0.4); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;" class="mb-2 px-2">Menú</p>
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item" *ngFor="let item of menu">
+          <a class="nav-link d-flex align-items-center gap-2 rounded-3 px-3 py-2"
+            style="cursor:pointer; color: rgba(255,255,255,0.75); font-size: 0.9rem; transition: all 0.2s; white-space: nowrap;"
+            (click)="navegar(item.ruta)"
+            (mouseenter)="item.hover = true"
+            (mouseleave)="item.hover = false"
+            [style.background]="item.hover ? 'rgba(255,255,255,0.15)' : 'transparent'"
+            [style.color]="item.hover ? 'white' : 'rgba(255,255,255,0.75)'">
+            {{ item.label }}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- CERRAR SESIÓN -->
+    <div class="px-3 py-4" style="border-top: 1px solid rgba(255,255,255,0.1);">
+      <button class="btn w-100 py-2 rounded-3 fw-semibold"
+        style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.2); white-space: nowrap;"
+        (click)="cerrarSesion()">
+        🚪 Cerrar sesión
+      </button>
+    </div>
+  </div>
+</div>

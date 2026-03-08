@@ -1,0 +1,323 @@
+<div class="d-flex" style="min-height: 100vh; background-color: #f5f7fa;">
+
+  <app-sidebar [nombre]="usuario.nombre" rol="Gerente" [menu]="menu"></app-sidebar>
+
+  <div class="flex-grow-1 p-4" style="padding-left: 70px !important;">
+
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="fw-bold mb-0" style="font-size: 1.8rem; color: #1a237e;">Tareas del Equipo</h1>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Gestión de tareas de tu área</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalNuevaTarea"
+          style="background: #2e7d32; color: white; border: none; border-radius: 10px;">
+          + Nueva Tarea
+        </button>
+        <button class="btn px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalFiltros"
+          style="background: #1a237e; color: white; border: none; border-radius: 10px;">
+          🔍 Filtrar
+        </button>
+      </div>
+    </div>
+
+    <!-- CARDS RESUMEN -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md">
+        <div class="bg-white rounded-4 p-3 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #1a237e;">
+          <p class="text-muted mb-1" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Total</p>
+          <h3 class="fw-bold mb-0" style="color: #1a237e;">{{ resumen.total }}</h3>
+          <small class="text-muted">Tareas del área</small>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="bg-white rounded-4 p-3 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #f57f17;">
+          <p class="text-muted mb-1" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">En Proceso</p>
+          <h3 class="fw-bold mb-0" style="color: #f57f17;">{{ resumen.enProceso }}</h3>
+          <small class="text-muted">Actualmente activas</small>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="bg-white rounded-4 p-3 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #2e7d32;">
+          <p class="text-muted mb-1" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Completadas</p>
+          <h3 class="fw-bold mb-0" style="color: #2e7d32;">{{ resumen.completadas }}</h3>
+          <small class="text-muted">Tareas finalizadas</small>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="bg-white rounded-4 p-3 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #c62828;">
+          <p class="text-muted mb-1" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Pendientes</p>
+          <h3 class="fw-bold mb-0" style="color: #c62828;">{{ resumen.pendientes }}</h3>
+          <small class="text-muted">Sin iniciar</small>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="bg-white rounded-4 p-3 h-100"
+          style="box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-left: 4px solid #b71c1c;">
+          <p class="text-muted mb-1" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">⚠️ Vencidas</p>
+          <h3 class="fw-bold mb-0" style="color: #b71c1c;">{{ resumen.vencidas }}</h3>
+          <small class="text-muted">Fuera de fecha</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO DONA + KANBAN -->
+    <div class="row g-3 mb-4">
+
+      <!-- GRÁFICO DONA -->
+      <div class="col-12 col-lg-4">
+        <div class="bg-white rounded-4 p-4 h-100" style="box-shadow: 0 4px 20px rgba(0,0,0,0.07);">
+          <h6 class="fw-bold mb-3"
+            style="color: #1a237e; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+            📊 Estados de Tareas
+          </h6>
+          <div style="position: relative; height: 260px;">
+            <canvas #graficoDona></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANBAN -->
+      <div class="col-12 col-lg-8">
+        <div class="bg-white rounded-4 p-4 h-100" style="box-shadow: 0 4px 20px rgba(0,0,0,0.07);">
+          <h6 class="fw-bold mb-4"
+            style="color: #1a237e; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+            🗂️ Kanban — Tareas por Empleado
+          </h6>
+
+          <!-- COLUMNAS DEL KANBAN -->
+          <div class="d-flex gap-3 overflow-auto pb-2">
+            <div *ngFor="let columna of columnasKanban" class="rounded-4 p-3 flex-shrink-0"
+              style="width: 220px; background: #f8f9ff; border: 1px solid #e8eaf6; min-height: 350px;" cdkDropList
+              [cdkDropListData]="columna.tareas" [id]="'lista-' + columna.empleado.id"
+              [cdkDropListConnectedTo]="getListasConectadas(columna.empleado.id)"
+              (cdkDropListDropped)="onDrop($event, columna.empleado)">
+
+              <!-- HEADER COLUMNA -->
+              <div class="d-flex align-items-center gap-2 mb-3 pb-2" style="border-bottom: 2px solid #e8eaf6;">
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                  style="width: 32px; height: 32px; min-width: 32px; background: #1a237e; color: white; font-weight: 700; font-size: 0.85rem;">
+                  {{ columna.empleado.nombre.charAt(0).toUpperCase() }}
+                </div>
+                <div>
+                  <p class="mb-0 fw-semibold" style="font-size: 0.85rem; color: #1a237e;">{{ columna.empleado.nombre }}</p>
+                  <small class="text-muted">{{ columna.tareas.length }} tareas</small>
+                </div>
+              </div>
+
+              <!-- TARJETAS -->
+              <div cdkDrag *ngFor="let tarea of columna.tareas" class="bg-white rounded-3 p-3 mb-2"
+                style="box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: grab; border: 1px solid #f0f0f0;">
+                <p class="mb-2 fw-semibold" style="font-size: 0.85rem; color: #222;">{{ tarea.titulo }}</p>
+                <div class="d-flex gap-1 flex-wrap mb-2">
+                  <span [style]="utils.getEstiloEstado(tarea.estado)"
+                    style="padding: 3px 8px; border-radius: 6px; font-size: 0.75rem;">
+                    {{ tarea.estado }}
+                  </span>
+                  <span [style]="utils.getEstiloPrioridad(tarea.prioridad)"
+                    style="padding: 3px 8px; border-radius: 6px; font-size: 0.75rem;">
+                    {{ tarea.prioridad }}
+                  </span>
+                </div>
+                <button class="btn w-100 py-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalDetalleTarea"
+                  (click)="tareaDetalle = tarea"
+                  style="background: #e8eaf6; color: #1a237e; border: none; border-radius: 8px; font-size: 0.78rem;">
+                  Ver detalle
+                </button>
+              </div>
+
+              <!-- SIN TAREAS -->
+              <div *ngIf="columna.tareas.length === 0" class="text-center py-4 text-muted">
+                <p style="font-size: 1.5rem;">📭</p>
+                <small>Sin tareas asignadas</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL NUEVA TAREA -->
+    <div class="modal fade" id="modalNuevaTarea" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">+ Nueva Tarea</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <form>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Título</label>
+                <input type="text" class="form-control" [(ngModel)]="nuevaTarea.titulo" name="titulo"
+                  placeholder="Título de la tarea" style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Descripción</label>
+                <textarea class="form-control" [(ngModel)]="nuevaTarea.descripcion" name="descripcion" rows="3"
+                  placeholder="Describe la tarea" style="border-radius: 10px; padding: 10px 14px;"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Asignar a</label>
+                <select class="form-select" [(ngModel)]="nuevaTarea.asignado_a" name="asignado_a"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Selecciona un empleado --</option>
+                  <option *ngFor="let emp of empleados" [value]="emp.id">{{ emp.nombre }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Prioridad</label>
+                <select class="form-select" [(ngModel)]="nuevaTarea.prioridad" name="prioridad"
+                  style="border-radius: 10px; padding: 10px 14px;">
+                  <option value="">-- Selecciona --</option>
+                  <option>Alta</option>
+                  <option>Media</option>
+                  <option>Baja</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Fecha límite</label>
+                <input type="date" class="form-control" [(ngModel)]="nuevaTarea.fecha_limite" name="fecha_limite"
+                  style="border-radius: 10px; padding: 10px 14px;">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Cancelar</button>
+            <button type="button" class="btn px-4 py-2 fw-semibold" (click)="guardarTarea()"
+              style="border-radius: 10px; background: #2e7d32; color: white; border: none;">Guardar Tarea</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL FILTROS -->
+    <div class="modal fade" id="modalFiltros" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">🔍 Filtrar Tareas</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Estado</label>
+              <select class="form-select" [(ngModel)]="filtroEstado" name="filtroEstado"
+                style="border-radius: 10px; padding: 10px 14px;">
+                <option value="">Todos</option>
+                <option>Creada</option>
+                <option>En Proceso</option>
+                <option>En Revisión</option>
+                <option>Pendiente</option>
+                <option>Realizando Correcciones</option>
+                <option>Completada</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Prioridad</label>
+              <select class="form-select" [(ngModel)]="filtroPrioridad" name="filtroPrioridad"
+                style="border-radius: 10px; padding: 10px 14px;">
+                <option value="">Todas</option>
+                <option>Alta</option>
+                <option>Media</option>
+                <option>Baja</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: #1a237e; font-size: 0.88rem;">Empleado</label>
+              <select class="form-select" [(ngModel)]="filtroEmpleado" name="filtroEmpleado"
+                style="border-radius: 10px; padding: 10px 14px;">
+                <option value="">Todos</option>
+                <option *ngFor="let emp of empleados" [value]="emp.nombre">{{ emp.nombre }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal" (click)="limpiarFiltros()"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Limpiar</button>
+            <button type="button" class="btn px-4 py-2 fw-semibold" data-bs-dismiss="modal" (click)="aplicarFiltros()"
+              style="border-radius: 10px; background: #1a237e; color: white; border: none;">Aplicar Filtros</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DETALLE TAREA -->
+    <div class="modal fade" id="modalDetalleTarea" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+          <div class="modal-header text-white"
+            style="background: linear-gradient(135deg, #1a237e, #283593); border-radius: 16px 16px 0 0; padding: 20px 24px;">
+            <h5 class="modal-title fw-bold">📋 Detalle de Tarea</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4" *ngIf="tareaDetalle">
+            <div class="d-flex flex-column gap-3">
+              <div>
+                <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Título</small>
+                <p class="fw-semibold mb-0" style="color: #1a237e;">{{ tareaDetalle.titulo }}</p>
+              </div>
+              <div>
+                <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Descripción</small>
+                <p class="mb-0" style="color: #444;">{{ tareaDetalle.descripcion || 'Sin descripción' }}</p>
+              </div>
+              <div class="d-flex gap-3">
+                <div>
+                  <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Estado</small>
+                  <div class="mt-1">
+                    <span [style]="utils.getEstiloEstado(tareaDetalle.estado)"
+                      style="padding: 4px 12px; border-radius: 8px; font-size: 0.82rem;">
+                      {{ tareaDetalle.estado }}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Prioridad</small>
+                  <div class="mt-1">
+                    <span [style]="utils.getEstiloPrioridad(tareaDetalle.prioridad)"
+                      style="padding: 4px 12px; border-radius: 8px; font-size: 0.82rem;">
+                      {{ tareaDetalle.prioridad }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Asignado a</small>
+                <p class="mb-0 fw-semibold" style="color: #444;">{{ tareaDetalle.asignado_a_nombre }}</p>
+              </div>
+              <div>
+                <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Creado por</small>
+                <p class="mb-0 fw-semibold" style="color: #444;">{{ tareaDetalle.creado_por_nombre }}</p>
+              </div>
+              <div>
+                <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Fecha límite</small>
+                <p class="mb-0 fw-semibold" style="color: #444;">{{ tareaDetalle.fecha_limite | date:'dd/MM/yyyy' }}</p>
+              </div>
+              <div>
+                <small class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;">Área</small>
+                <p class="mb-0 fw-semibold" style="color: #444;">{{ tareaDetalle.area_nombre }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 16px 24px;">
+            <button type="button" class="btn px-4 py-2" data-bs-dismiss="modal"
+              style="border-radius: 10px; background: #f5f5f5; color: #666; border: none;">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center mt-5 py-3 border-top text-muted">
+      <small>Desarrollado por Jordan Alexander Mera Alava</small>
+    </footer>
+  </div>
+</div>
